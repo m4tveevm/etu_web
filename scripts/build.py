@@ -29,7 +29,7 @@ def load_labs(root):
         if not isinstance(item, dict) or set(item) - {'id', 'title', 'access', 'enabled', 'pages'}:
             raise ValueError('Unknown lab configuration fields')
         lab = item.get('id')
-        if not isinstance(lab, str) or not re.fullmatch(r'lab-(?:0[1-9]|[1-9][0-9])', lab) or lab in seen:
+        if not isinstance(lab, str) or not re.fullmatch(r'lab-(?:0[1-9]|[1-9][0-9])|final-project', lab) or lab in seen:
             raise ValueError('Invalid or duplicate lab id')
         seen.add(lab)
         title = item.get('title')
@@ -60,6 +60,10 @@ def load_labs(root):
     return result
 
 
+def lab_label(lab):
+    return 'Итоговая работа' if lab == 'final-project' else f'ЛР{int(lab[-2:])}'
+
+
 def catalogue(template, labs, admin=False):
     cards = []
     for lab in labs:
@@ -68,7 +72,8 @@ def catalogue(template, labs, admin=False):
         extra = [f'<a href="/view/{lab["id"]}/{page["path"]}">{escape(page["title"])}</a>'
                  for page in lab['pages'] if page['path'] != 'index.html']
         details = '<p>' + ' · '.join(extra) + '</p>' if extra else ''
-        cards.append(f'<li><span>{lab["id"][-2:]}</span><h2><a href="/view/{lab["id"]}/">'
+        number = 'Итоговая работа' if lab['id'] == 'final-project' else lab['id'][-2:]
+        cards.append(f'<li><span>{number}</span><h2><a href="/view/{lab["id"]}/">'
                      f'{escape(lab["title"])}</a></h2><a href="/{lab["id"]}/report/report.pdf">'
                      f'Отчёт PDF</a>{details}</li>')
     account = ('<form action="/auth/logout" method="post"><button type="submit">Выйти</button></form>'
@@ -80,7 +85,7 @@ def viewers(labs):
     """The host owns navigation; lab documents remain independent inputs."""
     for item in labs:
         lab, title, access = item['id'], item['title'], item['access']
-        number = int(lab[-2:])
+        heading = 'Итоговая работа' if lab == 'final-project' else f'Лабораторная работа {int(lab[-2:])}'
         neighbours = [other for other in labs if access == 'admin' or other['access'] == 'public']
         index = neighbours.index(item)
         pages = item['pages']
@@ -95,7 +100,7 @@ def viewers(labs):
                     return f'<span class="{css}"></span>'
                 target = neighbours[pos]
                 return (f'<a class="{css}" href="/view/{target["id"]}/">'
-                        f'{label}<span>ЛР{int(target["id"][-2:])} · {escape(target["title"])}</span></a>')
+                        f'{label}<span>{lab_label(target["id"])} · {escape(target["title"])}</span></a>')
             tabs = ''
             if len(pages) > 1:
                 links = [f'<a href="/view/{lab}/{other["path"]}"'
@@ -107,14 +112,14 @@ def viewers(labs):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ЛР{number} · {escape(title)}</title>
+  <title>{lab_label(lab)} · {escape(title)}</title>
   <link rel="stylesheet" href="/viewer.css">
   <script src="/viewer.js" defer></script>
 </head>
 <body class="lab-viewer">
   <header class="viewer-header">
     <a class="viewer-back" href="/">← Все работы</a>
-    <div class="viewer-heading"><small>Лабораторная работа {number}</small><h1>{escape(title)}</h1></div>
+    <div class="viewer-heading"><small>{heading}</small><h1>{escape(title)}</h1></div>
     <nav class="viewer-actions" aria-label="Материалы работы">
       <a href="/{lab}/report/report.pdf" target="_blank" rel="noopener">Отчёт PDF ↗</a>
       <a href="/{lab}/{source}" target="_blank" rel="noopener">Открыть отдельно ↗</a>
@@ -124,7 +129,7 @@ def viewers(labs):
   <main id="viewer-main">
     <p id="viewer-status" role="status">Загрузка работы…</p>
     <noscript><p>Для просмотра без JavaScript <a href="/{lab}/{source}">откройте работу отдельно</a>.</p></noscript>
-    <iframe id="lab-frame" src="/{lab}/{source}" title="ЛР{number}: {escape(page_title)}"
+    <iframe id="lab-frame" src="/{lab}/{source}" title="{lab_label(lab)}: {escape(page_title)}"
       data-pages="{escape(json.dumps(routes, ensure_ascii=False), quote=True)}"></iframe>
   </main>
   <footer class="viewer-footer"><nav aria-label="Переходы между работами">
@@ -141,7 +146,13 @@ def viewers(labs):
 def sources(root, labs):
     for item in labs:
         lab, access = root / item['id'], item['access']
-        required = [lab / page['source'] for page in item['pages']] + [lab / 'report/report.pdf']
+        if lab.name in ('lab-08', 'lab-09'):
+            if not all((lab / name).is_file() for name in ('index.php', 'handler.php')):
+                raise ValueError(f'Incomplete PHP lab: {lab.name}')
+            yield root / 'site/php.html', f'{lab.name}/index.html', access
+            required = [lab / 'style.css', lab / 'report/report.pdf']
+        else:
+            required = [lab / page['source'] for page in item['pages']] + [lab / 'report/report.pdf']
         if not all(path.is_file() for path in required):
             raise ValueError(f'Incomplete lab: {lab.name}')
         for path in sorted(lab.iterdir()):
@@ -150,12 +161,13 @@ def sources(root, labs):
         for folder in ('assets', 'img'):
             for path in sorted((lab / folder).rglob('*')):
                 if path.is_file() and path.suffix.lower() in WEB_EXTENSIONS:
-                    if path.relative_to(root).as_posix() == 'lab-07/assets/reading-night.png':
+                    if path.relative_to(root).as_posix() in ('lab-07/assets/reading-night.png', 'final-project/assets/reading-night.png'):
                         continue
                     yield path, path.relative_to(root).as_posix(), access
         yield lab / 'report/report.pdf', f'{lab.name}/report/report.pdf', access
+        if lab.name in ('lab-07', 'final-project'):
+            yield root / 'site/media/reading-night.webp', f'{lab.name}/assets/reading-night.webp', access
         if lab.name == 'lab-07':
-            yield root / 'site/media/reading-night.webp', 'lab-07/assets/reading-night.webp', access
             yield root / 'site/quote.js', 'quote.js', access
             yield root / 'services/quotes/contract.mjs', 'quote-contract.mjs', access
     for name in ('catalogue.css', 'viewer.css', 'viewer.js'):
@@ -227,8 +239,8 @@ def build(root, output, release_id):
         if source.is_symlink() or not source.resolve().is_relative_to(root.resolve()):
             raise ValueError(f'Symlink/outside source: {name}')
         data = source.read_bytes()
-        if name == 'lab-07/index.html':
-            data = data.replace(b'assets/reading-night.png', b'/lab-07/assets/reading-night.webp')
+        if name in ('lab-07/index.html', 'final-project/index.html'):
+            data = data.replace(b'assets/reading-night.png', f'/{name.split("/")[0]}/assets/reading-night.webp'.encode())
         if name == 'lab-07/media.html':
             data = data.replace(b'</head>', b'    <script src="/quote.js" type="module"></script>\n  </head>')
         add(name, data, access)

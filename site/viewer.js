@@ -3,7 +3,7 @@ const status = document.querySelector("#viewer-status");
 
 if (frame && status) {
   const original = new URL(frame.getAttribute("src"), window.location.href);
-  const labPath = original.pathname.match(/^\/lab-\d{2}\//)?.[0];
+  const labPath = original.pathname.match(/^\/(?:lab-\d{2}|final-project)\//)?.[0];
   const pages = new Map();
   let cleanup = () => {};
 

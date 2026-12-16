@@ -110,5 +110,18 @@ export function createCloud(config, fetcher = fetch) {
     return value;
   }
 
-  return { object, quote, access, quoteAccess, loadManifest };
+  async function php(path, method, body) {
+    if (!config.phpUrl) throw new Error('php_unconfigured');
+    const result = await jsonRequest(fetcher, config.phpUrl + '&integration=raw', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${await iamToken()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ path, method, body }),
+    });
+    if (![200, 400, 422].includes(result?.status) || typeof result.html !== 'string') {
+      throw new Error('php_response');
+    }
+    return result;
+  }
+
+  return { object, php, quote, access, quoteAccess, loadManifest };
 }

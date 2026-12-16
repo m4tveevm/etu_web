@@ -56,6 +56,7 @@ jobs:
           python3 scripts/build.py --release-id "$RELEASE_SHA" --output dist/site
           python3 scripts/upload.py --directory dist/site
           python3 services/quotes/package.py
+          python3 services/php/package.py
           python3 services/gate/package.py
           cp services/quotes/dist/quotes.zip dist/quotes.zip
           cp services/gate/dist/gate.zip dist/gate.zip

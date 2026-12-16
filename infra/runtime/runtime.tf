@@ -46,6 +46,7 @@ locals {
     RELEASE_ID              = var.release_id
     RELEASE_MANIFEST_SHA256 = var.release_manifest_sha256
     QUOTE_FUNCTION_URL      = "https://functions.yandexcloud.net/${yandex_function.quote.id}?tag=${local.quote_tag}"
+    PHP_FUNCTION_URL        = "https://functions.yandexcloud.net/${yandex_function.php.id}?tag=${local.php_tag}"
   }
   gate_secret_keys = var.public_only ? [] : ["OIDC_CLIENT_SECRET", "GATE_COOKIE_KEY"]
   gate_revision = {
@@ -108,7 +109,7 @@ resource "yandex_function" "gate" {
     min_level = local.gate_revision.log_min_level
   }
 
-  depends_on = [yandex_function_iam_binding.gate_invokes_quote]
+  depends_on = [yandex_function_iam_binding.gate_invokes_quote, yandex_function_iam_binding.gate_invokes_php]
 
   lifecycle {
     prevent_destroy = true

@@ -1,3 +1,15 @@
+function functionUrl(value) {
+  if (!value) return undefined;
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.hostname !== 'functions.yandexcloud.net'
+    || url.username || url.password || url.hash || url.port
+    || !/^\/[a-z0-9]+$/.test(url.pathname)
+    || [...url.searchParams.keys()].some((key) => key !== 'tag')
+    || url.searchParams.getAll('tag').length !== 1
+    || !/^[A-Za-z0-9_-]+$/.test(url.searchParams.get('tag'))) throw new Error();
+  return url.href;
+}
+
 const httpsOrigin = (raw) => {
   const url = new URL(raw);
   if (url.protocol !== 'https:' || url.origin !== raw || url.username || url.password) {
@@ -25,19 +37,10 @@ export function readConfig(env) {
     if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(env.STATIC_BUCKET || '')) throw new Error();
     if (!/^[a-f0-9]{40}$/.test(env.RELEASE_ID || '')) throw new Error();
     if (!/^[a-f0-9]{64}$/.test(env.RELEASE_MANIFEST_SHA256 || '')) throw new Error();
-    let quoteUrl;
-    if (env.QUOTE_FUNCTION_URL) {
-      quoteUrl = new URL(env.QUOTE_FUNCTION_URL);
-      if (quoteUrl.protocol !== 'https:' || quoteUrl.hostname !== 'functions.yandexcloud.net'
-        || quoteUrl.username || quoteUrl.password || quoteUrl.hash || quoteUrl.port
-        || !/^\/[a-z0-9]+$/.test(quoteUrl.pathname)
-        || [...quoteUrl.searchParams.keys()].some((key) => key !== 'tag')
-        || quoteUrl.searchParams.getAll('tag').length !== 1
-        || !/^[A-Za-z0-9_-]+$/.test(quoteUrl.searchParams.get('tag'))) throw new Error();
-    }
     return Object.freeze({ publicOnly, origin, issuer, clientId, clientSecret: env.OIDC_CLIENT_SECRET,
       cookieKey, allowlist, bucket: env.STATIC_BUCKET, releaseId: env.RELEASE_ID,
-      manifestSha256: env.RELEASE_MANIFEST_SHA256, quoteUrl: quoteUrl?.href,
+      manifestSha256: env.RELEASE_MANIFEST_SHA256, quoteUrl: functionUrl(env.QUOTE_FUNCTION_URL),
+      phpUrl: functionUrl(env.PHP_FUNCTION_URL),
       callback: `${origin}/auth/callback` });
   } catch {
     // Never include environment values: they contain credentials.

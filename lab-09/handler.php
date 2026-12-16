@@ -5,7 +5,8 @@ header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     header('Allow: POST');
-    exit('<a href="index.php">К форме</a>');
+    echo '<a href="index.php">К форме</a>';
+    return;
 }
 
 function field($key) {
@@ -34,7 +35,7 @@ if ($name === '') {
 if (isset($error)) {
     http_response_code(422);
     require __DIR__ . '/index.php';
-    exit;
+    return;
 }
 ?>
 <!doctype html>

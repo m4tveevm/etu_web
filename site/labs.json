@@ -51,5 +51,23 @@
         "title": "Цитата и медиазапросы"
       }
     ]
+  },
+  {
+    "id": "lab-08",
+    "title": "Динамическая страница на PHP",
+    "access": "public",
+    "enabled": true
+  },
+  {
+    "id": "lab-09",
+    "title": "Обратная связь с выбором темы",
+    "access": "public",
+    "enabled": true
+  },
+  {
+    "id": "final-project",
+    "title": "Школа японского языка MangaGo",
+    "access": "public",
+    "enabled": true
   }
 ]

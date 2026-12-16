@@ -134,7 +134,12 @@ export function createApp({ config, oidc, cloud, audit = () => {} }) {
         return redirect('/', [clearCookie(SESSION_COOKIE), clearCookie(TRANSACTION_COOKIE)]);
       }
 
-      if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405, 'Метод не поддерживается.');
+      let path = requestPath(req.url);
+      const php = /^(lab-0[89])\/(index\.html|index\.php|handler\.php)$/.exec(path);
+      const submission = php?.[2] === 'handler.php';
+      if (submission && req.method !== 'POST') return reply(405, '', { allow: 'POST' });
+      if (php) path = `${php[1]}/index.html`;
+      if (req.method === 'POST' && !submission) return reply(405, 'Метод не поддерживается.');
       if (url.pathname === '/api/v1/quote') {
         if (req.method !== 'GET') return reply(405, 'Метод не поддерживается.', { allow: 'GET' });
         const access = await cloud.quoteAccess();
@@ -143,7 +148,6 @@ export function createApp({ config, oidc, cloud, audit = () => {} }) {
         if (access === 'admin' && !await isAdmin()) return requireLogin();
         return reply(200, JSON.stringify(await cloud.quote()), { 'content-type': 'application/json; charset=utf-8' });
       }
-      let path = requestPath(req.url);
       if (!path || path.startsWith('auth/') || path.startsWith('api/')) return reply(404, 'Страница не найдена.');
       const hasSession = cookies?.split(';').some((cookie) => cookie.trim().startsWith(`${SESSION_COOKIE}=`));
       if (path === 'index.html' && hasSession && await isAdmin()) path = 'admin/index.html';
@@ -151,18 +155,26 @@ export function createApp({ config, oidc, cloud, audit = () => {} }) {
       if (access === null) return reply(404, 'Страница не найдена.');
       if (!['public', 'admin'].includes(access)) throw new Error('invalid_access');
       if (access === 'admin' && !await isAdmin()) return requireLogin();
+      const frameHeaders = /^(?:lab-\d{2}|final-project)\/[^/]+\.html$/.test(path)
+        ? { 'x-frame-options': 'SAMEORIGIN', 'content-security-policy':
+          SECURITY_HEADERS['content-security-policy'].replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+        : {};
+      if (php) {
+        if (submission && req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+          return reply(415, 'Ожидаются данные формы.');
+        }
+        if (Buffer.byteLength(req.body || '') > 16384) return reply(413, 'Слишком большое сообщение.');
+        const script = submission ? 'handler.php' : 'index.php';
+        const result = await cloud.php(`${php[1]}/${script}`, submission ? 'POST' : 'GET', req.body || '');
+        return reply(result.status, result.html, { 'content-type': 'text/html; charset=utf-8', ...frameHeaders });
+      }
       const object = await cloud.object(path);
       if (!object) return reply(404, 'Страница не найдена.');
       if (config.publicOnly && path === 'index.html') {
         const html = object.bytes.toString('utf8').replace(/<a class="login-button" href="\/auth\/login">[^<]*<\/a>/g, '');
         return reply(200, html, { 'content-type': object.contentType });
       }
-      const frameHeaders = /^lab-\d{2}\/[^/]+\.html$/.test(path)
-        && object.contentType.startsWith('text/html')
-        ? { 'x-frame-options': 'SAMEORIGIN', 'content-security-policy':
-          SECURITY_HEADERS['content-security-policy'].replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
-        : {};
-      return reply(200, object.bytes, { 'content-type': object.contentType, ...frameHeaders });
+      return reply(200, object.bytes, { 'content-type': object.contentType, ...(object.contentType.startsWith('text/html') ? frameHeaders : {}) });
     } catch {
       audit('request_failed');
       return reply(503, 'Сервис временно недоступен.', transactionCleared

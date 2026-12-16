@@ -30,7 +30,7 @@ const user = { sub: 'owner-sub', client_id: 'etu-web', master_flags: { status: '
 
 async function request(app, url, options = {}) {
   let status, headers, bytes;
-  await app({ url, method: options.method || 'GET', headers: options.headers || {} }, {
+  await app({ url, body: options.body, method: options.method || 'GET', headers: options.headers || {} }, {
     writeHead(code, values) { status = code; headers = values; },
     end(body) { bytes = body; },
   });
@@ -603,4 +603,27 @@ test('public-only mode denies admin sessions and does not start OIDC', async () 
   for (const path of ['/auth/login', '/auth/callback']) {
     assert.equal((await request(app, path)).status, 503);
   }
+});
+
+test('PHP pages and form submissions follow the same manifest policy', async () => {
+  const config = readConfig({ ...baseEnv(), PUBLIC_ONLY: 'true' });
+  let access = 'admin';
+  const calls = [];
+  const app = createApp({ config, cloud: {
+    access: async path => path === 'lab-09/index.html' ? access : null,
+    php: async (...args) => {
+      calls.push(args);
+      return { status: 200, html: '<form></form>' };
+    },
+  } });
+  const post = { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'topic=book' };
+  assert.equal((await request(app, '/lab-09/handler.php', post)).status, 401);
+  access = null;
+  assert.equal((await request(app, '/lab-09/index.php')).status, 404);
+  access = 'public';
+  assert.equal((await request(app, '/lab-09/topics.php')).status, 404);
+  assert.equal((await request(app, '/lab-09/handler.php')).status, 405);
+  assert.equal((await request(app, '/lab-09/')).headers['x-frame-options'], 'SAMEORIGIN');
+  assert.equal((await request(app, '/lab-09/handler.php', post)).status, 200);
+  assert.deepEqual(calls, [['lab-09/index.php', 'GET', ''], ['lab-09/handler.php', 'POST', 'topic=book']]);
 });

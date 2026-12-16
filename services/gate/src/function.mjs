@@ -51,7 +51,12 @@ export function adaptRequest(event) {
   for (const [name, values] of query) for (const value of values) search.append(name, value);
   const url = event.path + (search.size ? `?${search}` : '');
   if (url.length > 4096) throw new Error('event_url_size');
-  return { method: event.httpMethod, url, headers };
+  let body = '';
+  if (event.httpMethod === 'POST' && event.body != null) {
+    if (typeof event.body !== 'string' || event.body.length > 65536) throw new Error('event_body');
+    body = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body;
+  }
+  return { method: event.httpMethod, url, headers, body };
 }
 
 function failure(statusCode) {
