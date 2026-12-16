@@ -9,16 +9,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     return;
 }
 
-function field($key) {
+$field = function ($key) {
     $value = $_POST[$key] ?? '';
     return is_string($value) ? trim($value) : '';
-}
+};
 
-require_once __DIR__ . '/topics.php';
-$name = field('name');
-$email = field('email');
-$topic = field('topic');
-$message = field('message');
+require __DIR__ . '/topics.php';
+$name = $field('name');
+$email = $field('email');
+$topic = $field('topic');
+$message = $field('message');
 
 if ($name === '') {
     $error = 'Введите имя.';

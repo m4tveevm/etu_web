@@ -1,6 +1,6 @@
 <?php
 date_default_timezone_set('Europe/Moscow');
-require_once __DIR__ . '/topics.php';
+require __DIR__ . '/topics.php';
 ?>
 <!doctype html>
 <html lang="ru">

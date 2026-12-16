@@ -27,9 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     }
 }
 
-function escape(string $value): string {
+$escape = function (string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
+};
 ?>
 <!doctype html>
 <html lang="ru">
@@ -43,12 +43,12 @@ function escape(string $value): string {
   <main>
     <?php if ($error !== ''): ?>
       <h1>Сообщение не принято</h1>
-      <p role="alert"><?= escape($error) ?></p>
+      <p role="alert"><?= $escape($error) ?></p>
     <?php else: ?>
-      <h1>Спасибо, <?= escape($name) ?>!</h1>
-      <p>Ваш e-mail: <?= escape($email) ?></p>
+      <h1>Спасибо, <?= $escape($name) ?>!</h1>
+      <p>Ваш e-mail: <?= $escape($email) ?></p>
       <h2>Ваше сообщение</h2>
-      <p class="message"><?= escape($message) ?></p>
+      <p class="message"><?= $escape($message) ?></p>
     <?php endif; ?>
     <a href="index.php">Назад к форме</a>
   </main>

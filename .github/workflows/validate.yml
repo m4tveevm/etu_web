@@ -43,6 +43,7 @@ jobs:
         run: |
           php --version
           python3 tests/php_labs.py
+          php tests/php_worker.php
       - name: Test services and release integrity
         run: |
           npm ci --ignore-scripts --prefix services/gate
