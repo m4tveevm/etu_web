@@ -43,7 +43,9 @@ jobs:
         run: |
           php --version
           python3 tests/php_labs.py
-          php tests/php_worker.php
+          python3 services/php/package.py
+          unzip -q dist/php.zip -d "$RUNNER_TEMP/php-worker"
+          php tests/php_worker.php "$RUNNER_TEMP/php-worker"
       - name: Test services and release integrity
         run: |
           npm ci --ignore-scripts --prefix services/gate
@@ -57,7 +59,6 @@ jobs:
           python3 scripts/build.py --release-id "$RELEASE_SHA" --output dist/site
           python3 scripts/upload.py --directory dist/site
           python3 services/quotes/package.py
-          python3 services/php/package.py
           python3 services/gate/package.py
           cp services/quotes/dist/quotes.zip dist/quotes.zip
           cp services/gate/dist/gate.zip dist/gate.zip

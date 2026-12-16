@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../services/php/index.php';
+require $argv[1] . '/index.php';
 
 foreach (['lab-08', 'lab-09'] as $lab) {
     for ($i = 0; $i < 3; $i++) {
