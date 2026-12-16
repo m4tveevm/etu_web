@@ -32,12 +32,17 @@ jobs:
         run: |
           set -euo pipefail
           for lab in lab-*/; do
+            [ -f "$lab/package.json" ] || continue
             npm ci --ignore-scripts --prefix "$lab"
             npm run build:css --prefix "$lab"
           done
           lab-01/node_modules/.bin/sass --style=compressed --no-source-map site/catalogue.scss:site/catalogue.css
           lab-01/node_modules/.bin/sass --style=compressed --no-source-map site/viewer.scss:site/viewer.css
           git diff --exit-code -- '*.css'
+      - name: Check PHP labs
+        run: |
+          php --version
+          python3 tests/php_labs.py
       - name: Test services and release integrity
         run: |
           npm ci --ignore-scripts --prefix services/gate
