@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MangaGo — школа японского языка</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="page-header layout" id="top">
+      <div class="brand">MangaGo</div>
+      <nav class="navigation" aria-label="Основная навигация">
+        <a href="#courses">Курсы</a>
+        <a href="#lesson">Пример урока</a>
+        <a href="#schedule">Расписание</a>
+        <a href="#contact-form">Запись</a>
+      </nav>
+    </header>
+
+    <main class="layout">
+      <section class="hero">
+        <div>
+          <p>Онлайн-школа японского языка</p>
+          <h1>Японский<br />по манге</h1>
+          <p>
+            Читаем мангу в оригинале, разбираем реплики героев и учимся говорить
+            по‑японски.
+          </p>
+          <a href="#contact-form">Записаться на пробный урок</a>
+        </div>
+        <img src="assets/hero.webp" alt="Девушка и кот читают мангу" />
+      </section>
+
+      <section id="courses">
+        <h2>Наши курсы</h2>
+        <div class="cards">
+          <article class="card">
+            <div class="illustration">
+              <img src="assets/courses.webp" alt="Кот на стопке книг" />
+            </div>
+            <h3>Первая страница</h3>
+            <p>
+              Начинаем с нуля. Учим хирагану и катакану, пишем свои имена и
+              читаем короткие реплики без транскрипции.
+            </p>
+          </article>
+          <article class="card">
+            <div class="illustration">
+              <img class="train" src="assets/courses.webp" alt="Поезд у моря" />
+            </div>
+            <h3>Живые диалоги</h3>
+            <p>
+              Для тех, кто знает обе азбуки. Вместе с героями покупаем билет на
+              поезд, спрашиваем дорогу и договариваемся о встрече.
+            </p>
+          </article>
+          <article class="card">
+            <div class="illustration">
+              <img
+                class="city"
+                src="assets/courses.webp"
+                alt="Герой манги на крыше"
+              />
+            </div>
+            <h3>Между строк</h3>
+            <p>
+              Для тех, кто уже читает диалоги. Берём целую главу, обсуждаем
+              поступки героев и придумываем свой финал на японском.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="lesson">
+        <h2>Пример урока</h2>
+        <div class="content">
+          <img
+            src="assets/reading-night.png"
+            alt="Кофе и манга у окна во время дождя"
+          />
+          <div>
+            <h3>Манга после занятий</h3>
+            <p>
+              После последней пары встречаемся за столом у окна. На рисунке
+              видны чашка кофе и раскрытая книга. Один из героев смотрит на
+              стекло и говорит «雨ですね». О чём он?
+            </p>
+            <ul class="list">
+              <li>雨 (амэ) — дождь.</li>
+              <li>です (дэсу) делает фразу вежливой.</li>
+              <li>ね (нэ) в конце фразы приглашает собеседника согласиться.</li>
+            </ul>
+            <p>Реплику можно перевести так — «Дождь идёт, правда?»</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="schedule">
+        <h2>Расписание</h2>
+        <div
+          class="table-scroll"
+          role="region"
+          aria-label="Расписание занятий"
+          tabindex="0"
+        >
+          <table class="table">
+            <caption>
+              Занятия проходят онлайн по московскому времени
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Курс</th>
+                <th scope="col">Дни недели</th>
+                <th scope="col">Время</th>
+                <th scope="col">Цена за месяц</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Первая страница</td>
+                <td>Пн и Чт</td>
+                <td>18:00–19:00</td>
+                <td>4 900 ₽</td>
+              </tr>
+              <tr>
+                <td>Живые диалоги</td>
+                <td>Вт и Пт</td>
+                <td>19:00–20:00</td>
+                <td>5 500 ₽</td>
+              </tr>
+              <tr>
+                <td>Между строк</td>
+                <td>Ср и Сб</td>
+                <td>17:00–18:00</td>
+                <td>6 200 ₽</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Первый урок бесплатно</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <form id="contact-form">
+        <h2>Запись на пробный урок</h2>
+        <fieldset>
+          <legend>Контактные данные</legend>
+          <div class="row">
+            <input
+              aria-label="Имя"
+              name="firstName"
+              autocomplete="given-name"
+              placeholder="Имя"
+              required
+            />
+            <input
+              aria-label="Электронная почта"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="Электронная почта"
+              required
+            />
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Какой курс вас интересует?</legend>
+          <textarea
+            aria-label="Курс и вопросы"
+            name="message"
+            rows="3"
+            placeholder="Название курса и вопросы"
+            required
+          ></textarea>
+        </fieldset>
+        <p>Учебная форма. Данные не отправляются и не сохраняются.</p>
+        <button type="submit">Записаться</button>
+      </form>
+    </main>
+    <footer>MangaGo · <a href="#top">Наверх</a></footer>
+  </body>
+</html>

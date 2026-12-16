@@ -8,3 +8,4 @@
 | 4 | Формы | [HTML](lab-04/index.html) | [PDF](lab-04/report/report.pdf) |
 | 5 | Каркас страницы | [HTML](lab-05/index.html) | [PDF](lab-05/report/report.pdf) |
 | 7 | Адаптивная вёрстка | [Макет задания](lab-07/assignment.html), [клуб](lab-07/index.html), [медиазапросы](lab-07/media.html) | [PDF](lab-07/report/report.pdf) |
+| Итоговая | № 12. Школа японского языка MangaGo | [HTML](final-project/index.html) | [PDF](final-project/report/report.pdf) |
