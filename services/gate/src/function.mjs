@@ -90,4 +90,4 @@ export function createFunctionHandler(app) {
 const config = readConfig(process.env);
 const audit = (event) => process.stdout.write(`${JSON.stringify({ event })}\n`);
 export const handler = createFunctionHandler(createApp({ config,
-  oidc: config && createOidc(config), cloud: config && createCloud(config), audit }));
+  oidc: config && !config.publicOnly && createOidc(config), cloud: config && createCloud(config), audit }));

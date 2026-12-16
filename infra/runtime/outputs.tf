@@ -25,7 +25,7 @@ output "release_tuple" {
     quote_version_id       = yandex_function.quote.version
     quote_tag              = local.quote_tag
     quote_zip_sha256       = var.quote_zip_sha256
-    gate_secret_version_id = var.gate_secret_version_id
+    gate_secret_version_id = var.public_only ? null : var.gate_secret_version_id
     gateway_id             = yandex_api_gateway.site.id
     gateway_domain         = yandex_api_gateway.site.domain
     oidc_client_id         = var.oidc_client_id

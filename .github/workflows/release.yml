@@ -23,6 +23,8 @@ jobs:
       actions: read
       id-token: write
     env:
+      # Restore SSO only after the production Lockbox bindings are valid.
+      TF_VAR_public_only: 'true'
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
       YC_CLI_INITIALIZATION_SILENCE: 'true'
     steps:

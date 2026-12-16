@@ -37,6 +37,7 @@ resource "yandex_function_iam_binding" "gate_invokes_quote" {
 
 locals {
   gate_environment = {
+    PUBLIC_ONLY             = tostring(var.public_only)
     PUBLIC_ORIGIN           = "https://${var.foundation.hostname}"
     OIDC_ISSUER             = "https://id.updspace.com"
     OIDC_CLIENT_ID          = var.oidc_client_id
@@ -46,7 +47,7 @@ locals {
     RELEASE_MANIFEST_SHA256 = var.release_manifest_sha256
     QUOTE_FUNCTION_URL      = "https://functions.yandexcloud.net/${yandex_function.quote.id}?tag=${local.quote_tag}"
   }
-  gate_secret_keys = ["OIDC_CLIENT_SECRET", "GATE_COOKIE_KEY"]
+  gate_secret_keys = var.public_only ? [] : ["OIDC_CLIENT_SECRET", "GATE_COOKIE_KEY"]
   gate_revision = {
     zip_sha256           = var.gate_zip_sha256
     runtime              = "nodejs22"
@@ -56,8 +57,8 @@ locals {
     execution_timeout    = "30"
     service_account_id   = var.foundation.gate_service_account_id
     environment          = local.gate_environment
-    secret_id            = var.foundation.gate_secret_id
-    secret_version_id    = var.gate_secret_version_id
+    secret_id            = var.public_only ? null : var.foundation.gate_secret_id
+    secret_version_id    = var.public_only ? null : var.gate_secret_version_id
     secret_keys          = local.gate_secret_keys
     gce_http_endpoint    = 1
     aws_v1_http_endpoint = 2

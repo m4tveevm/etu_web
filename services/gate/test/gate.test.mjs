@@ -578,3 +578,29 @@ test('binary object budget admits the lossless image and rejects larger manifest
   declaredSize = MAX_FILE_BYTES + 1;
   await assert.rejects(create().loadManifest(), /manifest_entry/);
 });
+
+test('public-only mode denies admin sessions and does not start OIDC', async () => {
+  const env = baseEnv();
+  delete env.GATE_COOKIE_KEY;
+  delete env.OIDC_CLIENT_SECRET;
+  assert.equal(readConfig(env), null);
+  const config = readConfig({ ...env, PUBLIC_ONLY: 'true' });
+  assert.equal(config.allowlist.length, 1);
+  const cloud = {
+    access: async path => path === 'index.html' ? 'public' : 'admin',
+    quoteAccess: async () => 'admin',
+    object: async path => {
+      assert.equal(path, 'index.html');
+      return { bytes: Buffer.from('Labs <a class="login-button" href="/auth/login">Login</a>'), contentType: 'text/html' };
+    },
+  };
+  const app = createApp({ config, cloud });
+  const headers = { cookie: `${SESSION_COOKIE}=old` };
+  assert.equal((await request(app, '/', { headers })).text, 'Labs ');
+  for (const path of ['/admin/', '/lab-08/report/report.pdf', '/api/v1/quote']) {
+    assert.equal((await request(app, path, { headers })).status, 401);
+  }
+  for (const path of ['/auth/login', '/auth/callback']) {
+    assert.equal((await request(app, path)).status, 503);
+  }
+});

@@ -121,3 +121,9 @@ locals {
     stage      = "release"
   }
 }
+
+variable "public_only" {
+  description = "Serve public files and deny all admin access without loading Lockbox secrets."
+  type        = bool
+  default     = false
+}

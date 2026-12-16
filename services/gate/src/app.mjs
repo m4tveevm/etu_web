@@ -39,9 +39,13 @@ export function createApp({ config, oidc, cloud, audit = () => {} }) {
       if (url.pathname === '/healthz') return reply(config ? 200 : 503, config ? 'ok' : 'unavailable');
       if (!config) return reply(503, 'Сайт ещё не настроен.');
       if (!['GET', 'HEAD', 'POST'].includes(req.method)) return reply(405, 'Метод не поддерживается.');
+      if (config.publicOnly && url.pathname.startsWith('/auth/')) {
+        return reply(503, 'Вход временно недоступен.');
+      }
       const cookies = req.headers.cookie;
       let admin;
       const isAdmin = async () => {
+        if (config.publicOnly) return false;
         if (admin !== undefined) return admin;
         const session = open(config, SESSION_COOKIE, cookies);
         if (!session || !allowed(config, session.issuer, session.sub)) {
@@ -58,7 +62,9 @@ export function createApp({ config, oidc, cloud, audit = () => {} }) {
           return (admin = false);
         }
       };
-      const requireLogin = () => reply(401, LOGIN_PAGE, {
+      const requireLogin = () => config.publicOnly
+        ? reply(401, 'Доступ закрыт.')
+        : reply(401, LOGIN_PAGE, {
         'content-type': 'text/html; charset=utf-8', 'set-cookie': [clearCookie(SESSION_COOKIE)],
       });
 
@@ -147,6 +153,10 @@ export function createApp({ config, oidc, cloud, audit = () => {} }) {
       if (access === 'admin' && !await isAdmin()) return requireLogin();
       const object = await cloud.object(path);
       if (!object) return reply(404, 'Страница не найдена.');
+      if (config.publicOnly && path === 'index.html') {
+        const html = object.bytes.toString('utf8').replace(/<a class="login-button" href="\/auth\/login">[^<]*<\/a>/g, '');
+        return reply(200, html, { 'content-type': object.contentType });
+      }
       const frameHeaders = /^lab-\d{2}\/[^/]+\.html$/.test(path)
         && object.contentType.startsWith('text/html')
         ? { 'x-frame-options': 'SAMEORIGIN', 'content-security-policy':
